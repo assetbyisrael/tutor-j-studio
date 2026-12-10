@@ -261,6 +261,8 @@ details.brandbox[open] summary{margin-bottom:12px}
 .slide .tld{width:78px;height:78px;border-radius:50%;background:var(--acc);color:var(--accText);display:flex;align-items:center;justify-content:center;font-family:var(--display);font-weight:var(--dispW);font-size:38px;flex:none;border:6px solid var(--ovlc)}
 .slide .tlt{font-size:40px;font-weight:700;line-height:1.25;padding-top:14px}
 .slide .tls{font-size:30px;line-height:1.4;margin-top:6px;color:var(--mut)}
+#wuSlides button{background:transparent;color:inherit}
+.slide .txt.xs{font-size:34px}.slide .txt.xxs{font-size:30px;line-height:1.36}
 </style>
 </head><body>
 <div id="gate" hidden><form id="gateForm"><div class="sq">J</div><h1>Tutor J Studio</h1><label for="pass" style="color:var(--muted)">Enter your passcode</label><input id="pass" type="password" autocomplete="current-password" autofocus><button class="btn primary" type="submit" style="justify-content:center">Open</button><div class="msg" id="gateMsg"></div></form></div>
@@ -321,13 +323,13 @@ details.brandbox[open] summary{margin-bottom:12px}
 <div id="export" aria-hidden="true"></div>
 <div class="sheet" id="wu" hidden><div class="sheet-inner">
   <h2>Write-up to carousel</h2>
-  <p class="lead">Paste your whole write-up. The app splits it into slides: a cover from your opening line, one idea per slide, and your contact card at the end. You can edit every slide after.</p>
+  <p class="lead">Paste your whole write-up. The app splits it into slides and picks a layout for each one (big numbers, myth vs fact, client quotes, steps), with your contact card at the end. You can change any slide after.</p>
   <label for="wuText" style="font-weight:600;font-size:13px">Your write-up</label>
   <textarea id="wuText" placeholder="Paste the full caption or write-up here…"></textarea>
   <div class="count" id="wuCount">0 words</div>
   <div class="opts">
     <div class="field"><label for="wuKicker">Topic label for the cover (optional)</label><input id="wuKicker" placeholder="e.g. UK study tips"></div>
-    <div class="field"><label for="wuDensity">Text per slide</label><select id="wuDensity"><option value="short">Short (more slides, bigger text)</option><option value="medium" selected>Medium</option><option value="long">Long (fewer slides)</option></select></div>
+    <div class="field"><span style="font-size:13px;font-weight:600">Number of slides</span><input type="hidden" id="wuDensity" value="before"><div class="themes" id="wuSlides" role="group" aria-label="Number of slides"><button type="button" data-n="before" class="on">Like before</button><button type="button" data-n="10">10</button><button type="button" data-n="15">15</button><button type="button" data-n="20">20</button></div></div>
   </div>
   <div class="acts"><button class="btn ghost" type="button" id="wuCancel">Cancel</button><button class="btn primary" type="button" id="wuGo">Make my carousel</button></div>
 </div></div>
@@ -447,12 +449,12 @@ function slideHTML(s,i,n){
   switch(s.type){
     case "cover": body=`${k}<h2 class="h ${headSize(s.head,"xl")}">${orange(s.head)}</h2>${s.sub?`<div class="sub serif">${hilite(s.sub)}</div>`:""}`;break;
     case "quoteCover": body=`<div class="qmark">&ldquo;</div>${k?k.replace('kicker"','kicker" style="margin-top:20px"'):""}<h2 class="h ${headSize(s.head,"l")}">${orange(s.head)}</h2>${s.sub?`<div class="sub serif">${hilite(s.sub)}</div>`:""}`;break;
-    case "stat": body=`${k}<div class="big">${esc(s.big)}</div><h2 class="h m" style="margin-top:20px">${orange(s.head)}</h2>${s.sub?`<div class="sub serif">${hilite(s.sub)}</div>`:""}`;break;
+    case "stat": body=`${k}<div class="big">${esc(s.big)}</div><h2 class="h ${headSize(s.head,"m")}" style="margin-top:20px">${orange(s.head)}</h2>${s.sub?`<div class="sub serif">${hilite(s.sub)}</div>`:""}`;break;
     case "statement": body=`${k}<h2 class="h ${headSize(s.head,"xl")}">${orange(s.head)}</h2>${s.body?`<p class="lead">${hilite(s.body)}</p>`:""}`;break;
     case "list": {const it=lines(s.items); body=`${k}<h2 class="h ${headSize(s.head,"l")}">${orange(s.head)}</h2>${s.body?`<p class="lead">${hilite(s.body)}</p>`:""}<div class="rows">${it.map((t,j)=>`<div class="rowi">${s.style==="check"?`<div class="chk" style="color:${s.theme==="orange"?"#D7262E":"#F7F1E8"}">${ICON.check}</div>`:`<div class="n">${String(j+1).padStart(2,"0")}</div>`}<div class="t">${orange(t)}</div></div>`).join("")}</div>`;break;}
     case "quote": body=`<div class="qmark">&ldquo;</div><div class="quote serif">${hilite(s.head)}</div>${s.sub?`<p class="small">${esc(s.sub)}</p>`:""}`;break;
     case "compare": {const it=lines(s.items).map(l=>l.split("|").map(x=>x.trim())); body=`${k}<h2 class="h m">${orange(s.head)}</h2><table class="cmp"><tr><th>${esc(s.left)}</th><th>${esc(s.right)}</th></tr>${it.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1]||"")}</td></tr>`).join("")}</table>`;break;}
-    case "text": {const L=(s.body||"").replace(/\*/g,"").length; const ss=sentences(s.body||""); const f=ss.shift()||""; body=`${k}<p class="txt ${L>300?"sm":L>190?"md":""}"><b>${hilite(f)}</b> <span class="r">${hilite(ss.join(" "))}</span></p>`;break;}
+    case "text": {const L=(s.body||"").replace(/\*/g,"").length; const ss=sentences(s.body||""); const f=ss.shift()||""; body=`${k}<p class="txt ${L>560?"xxs":L>420?"xs":L>300?"sm":L>190?"md":""}"><b>${hilite(f)}</b> <span class="r">${hilite(ss.join(" "))}</span></p>`;break;}
     case "testimonial": {const L=(s.body||"").replace(/\*/g,"").length; body=`${k}<div class="tframe"><div class="tback"></div><div class="tpic" style="${s.img?`background-image:url('${s.img}');background-position:${pos}`:""}">${s.img?"":ICON2.person}</div><div class="tbadge">&ldquo;</div></div><div class="stars">${ICON2.star.repeat(5)}</div><div class="tquote serif ${L>220?"sm":L>120?"md":""}">${hilite(s.body)}</div>${s.cname?`<div class="tname">${esc(s.cname)}</div>`:""}${s.crole?`<div class="trole">${esc(s.crole)}</div>`:""}`;break;}
     case "photoCard": body=`${k}<div class="pwrap"><div class="pback"></div><div class="ppic" style="${s.img?`background-image:url('${s.img}');background-position:${pos}`:""}">${s.img?"":ICON2.image}</div>${s.imgTag?`<div class="ptag">${esc(s.imgTag)}</div>`:""}</div><h2 class="h ${headSize(s.head,"m")}">${orange(s.head)}</h2>${s.body?`<p class="lead" style="margin-top:22px">${hilite(s.body)}</p>`:""}`;break;
     case "split": body=`${k}<h2 class="h ${headSize(s.head,"m")}">${orange(s.head)}</h2>${s.body?`<p class="lead" style="margin-top:22px">${hilite(s.body)}</p>`:""}`;break;
@@ -510,7 +512,7 @@ function renderForm(){
   }
   h+=`<div class="tip">Tip: wrap a word in <b>*stars*</b> to make it red and italic, e.g. Your offer means *nothing* without funding.</div>`;
   $("form").innerHTML=h;
-  $("f_type").onchange=e=>{s.type=e.target.value;commit(true);};
+  $("f_type").onchange=e=>{s.type=e.target.value;carryOver(s);commit(true);};
   $("form").querySelectorAll(".themes button").forEach(b=>b.onclick=()=>{s.theme=b.dataset.t;commit(true);});
   for(const f of TYPES[s.type].fields){
     const el=$("f_"+f); if(!el)continue;
@@ -588,18 +590,35 @@ function writeupToSlides(raw,kicker,density){
   // closing CTA
   let cta=null; const last=paras[paras.length-1];
   if(last&&last.t==="p"&&CTA_RE.test(last.text)&&last.text.length<420){paras.pop();const ls=sentences(last.text);
-    const short=ls.find(x=>x.length<=70);cta=S("cta","orange",{kicker:"Let's talk",head:short||"Let's talk.",sub:short?"":(ls.join(" ").length<=200?ls.join(" "):"Send me a message today.")});
+    const short=ls.find(x=>x.length<=70);cta=S("cta","orange",{kicker:"Let's talk",head:short||"Ready to make your move?",sub:short?"":(ls.join(" ").length<=200?ls.join(" "):"Send me a message today.")});
     if(short&&ls.length>1){const rest=ls.filter(x=>x!==short).join(" ");if(rest.length<=120)cta.sub=rest;}}
   if(!cta)cta=S("cta","orange",{kicker:"Let's talk",head:"Planning to study in the UK?",sub:"Send me a message today."});
-  const budgets={short:[150,190,240,300],medium:[230,290,350,420],long:[330,400,480,560]}[density]||[230,290,350,420];
   let body=[];
-  for(const B of budgets){body=chunk(paras,B);if(body.length<=18)break;}
-  if(body.length>18)body=body.slice(0,18);
-  // rhythm: one ivory slide near the middle
-  const mid=body.findIndex((s,i)=>i>=Math.floor(body.length/2)-1&&s.type!=="quote");
+  if(density==="before"){
+    // original behaviour, unchanged
+    for(const B of [230,290,350,420]){body=chunk(paras,B);if(body.length<=18)break;}
+    if(body.length>18)body=body.slice(0,18);
+    body=smartLayouts(body);
+  } else {
+    const room=Math.max(1,(+density||10)-2);
+    // small pieces first, give special pieces their own layout, then merge plain text until it fits
+    for(let B=150;B<=1600;B+=40){body=chunk(paras,B);if(body.length<=room)break;}
+    body=smartLayouts(body);
+    const plain=x=>x.type==="text"||x.type==="statement";
+    while(body.length>room){let best=-1,bl=1e9;
+      for(let i=0;i<body.length-1;i++){if(!plain(body[i])||!plain(body[i+1]))continue;const L=txtOf(body[i]).length+txtOf(body[i+1]).length;if(L<bl){bl=L;best=i;}}
+      if(best<0){let k=-1,kl=1e9; body.forEach((x,i)=>{if(x.type!=="list"&&x.type!=="timeline"&&!plain(x)){const L=txtOf(x).length;if(L<kl){kl=L;k=i;}}});
+        if(k<0)break; body[k]=S("text","navy",{body:txtOf(body[k])}); continue;}
+      const merged=[...sentences(txtOf(body[best])),...sentences(txtOf(body[best+1]))];
+      body.splice(best,2,makeSlide(merged));}
+  }
+  body=pullQuotes(body);
+  // rhythm: one light slide near the middle
+  const mid=body.findIndex((x,i)=>i>=Math.floor(body.length/2)-1&&!["quote","stat","mythFact"].includes(x.type));
   if(body.length>=3&&mid>-1)body[mid].theme="ivory";
   return [cover,...body,cta];
 }
+function txtOf(x){return [x.head,x.body,x.sub,x.myth,x.fact].filter(Boolean).join(" ").replace(/\*/g,"").trim();}
 function chunk(paras,B){
   const out=[];let buf=[];let len=0;
   const flush=()=>{if(!buf.length)return;out.push(makeSlide(buf));buf=[];len=0;};
@@ -611,7 +630,7 @@ function chunk(paras,B){
     const ss=sentences(t);
     if(len&&len+t.length>B*0.6)flush();
     for(const x of ss){if(len&&len+x.length>B)flush();buf.push(x);len+=x.length+1;}
-    if(len>B*0.45)flush();
+    if(len>B*0.45&&!/:$/.test(t))flush();
   }
   flush();return out;
 }
@@ -621,6 +640,62 @@ function makeSlide(ss){
   if(ss[0].length<=70&&ss.length>1){const rest=ss.slice(1).join(" ");return S("statement","navy",{head:starLast(ss[0]),body:rest});}
   return S("text","navy",{body:all});
 }
+/* picks a better layout for a slide from what its words say; everything stays editable */
+const NUM_RE=/(?:₦|N|\$|£|€)\s?\d[\d,.]*\s?(?:k|m|million|billion|bn)?\b|\b\d+(?:\.\d+)?\s?%|\b\d[\d,]*\s?(?:years?|months?|weeks?|days?|minutes?|mins?|hours?|sqm|plots?|hectares?|acres?|units?|students?|clients?|offers?)\b/i;
+const MYTH_RE=/(people (?:think|believe|say|assume)|many (?:people )?(?:think|believe)|\bmyth\b|they (?:say|tell you)|you(?:'ve| have) been told|most people think|a lot of people think)/i;
+const FACT_START=/^(?:but|the truth|in reality|reality|actually|truth is|however|here's the truth|the fact)/i;
+const STEP_RE=/(step|process|how (?:to|it works)|here(?:'s| is) how|stages?|journey|roadmap|path)/i;
+function smartLayouts(body){
+  let stats=0, myths=0, tests=0;
+  const out=body.map(x=>{
+    const t=txtOf(x);
+    if(x.type==="list"){ if(lines(x.items).length>=3&&STEP_RE.test((x.head||"")+" "+(x.body||""))) return {...x,type:"timeline"}; return x; }
+    if(x.type!=="text"&&x.type!=="statement") return x;
+    const ss=sentences(t);
+    // myth vs fact
+    if(myths<1&&MYTH_RE.test(t)){const k=ss.findIndex((y,i)=>i>0&&FACT_START.test(y));
+      if(k>0){const m=ss.slice(0,k).join(" "),f=ss.slice(k).join(" ");if(m.length<=200&&f.length<=230){myths++;return S("mythFact",x.theme,{kicker:"Myth vs fact",myth:m,fact:f});}}}
+    // client words in quotation marks
+    const q=t.match(/[“"]([^”"]{40,240})[”"]/);
+    if(tests<2&&q&&/(client|customer|student|buyer|investor|said|told me|wrote|messaged)/i.test(t)){
+      const rest=t.replace(q[0],"").replace(/\b(?:she|he|they|it)\s+(?:said|wrote|told me|added)\s*[,:]?\s*$/i,"").replace(/^[,.\s:-]+|[,.\s:-]+$/g,"").trim();
+      if(rest.length<=170){tests++;return S("testimonial",x.theme,{kicker:"Client story",body:q[1],crole:rest});}}
+    // a strong number makes a big-number slide
+    const n=t.match(NUM_RE);
+    if(stats<2&&n&&t.length<=230){const big=n[0].replace(/\s+/g," ").trim();
+      const host=ss.find(y=>y.includes(n[0]))||ss[0];
+      if(big.length<=10&&host.length<=110){stats++;const rest=ss.filter(y=>y!==host).join(" ");
+        return S("stat",x.theme,{big:big.toUpperCase(),head:host,sub:rest.length<=120?rest:"",body:""});}}
+    return x;
+  });
+  return out;
+}
+function pullQuotes(out){
+  let quotes=0;
+  for(let i=1;i<out.length-1;i++){
+    if(out[i-1].type==="text"&&out[i].type==="text"&&out[i+1].type==="text"&&quotes<2){
+      const ss=sentences(txtOf(out[i]));
+      if(ss.length&&ss[0].length<=150&&txtOf(out[i]).length<=300){quotes++;out[i]=S("quote",out[i].theme,{head:starLast(ss[0]),sub:ss.slice(1).join(" ")});}
+    }
+  }
+  return out;
+}
+/* keeps your words when you switch a slide to another layout */
+function carryOver(x){
+  const F=TYPES[x.type].fields, has=f=>F.includes(f);
+  const pre=[], post=[];
+  const take=(f,arr)=>{ if(x[f]&&!has(f)){ arr.push(...(f==="items"?lines(x[f]):sentences(x[f]))); x[f]=""; } };
+  take("head",pre); take("myth",pre); take("sub",post); take("body",post); take("fact",post); take("items",post);
+  if(x.type==="stat"&&!x.big){const n=[x.head,x.body,...pre,...post].join(" ").match(NUM_RE); if(n)x.big=n[0].toUpperCase();}
+  let pool=[...pre,...post];
+  if(!pool.length) return;
+  if(has("myth")&&!x.myth) x.myth=pool.shift()||"";
+  if(has("head")&&!x.head) x.head=pool.shift()||"";
+  if(has("items")&&!x.items&&pool.length>1){ x.items=pool.splice(0,6).join("\n"); }
+  const bodyF=has("body")?"body":has("fact")?"fact":has("sub")?"sub":has("items")?"items":has("head")?"head":null;
+  if(bodyF&&pool.length){const j=bodyF==="items"?"\n":" "; x[bodyF]=[x[bodyF],pool.join(j)].filter(Boolean).join(j);}
+}
+$("wuSlides").onclick=e=>{const b=e.target.closest("button[data-n]");if(!b)return;$("wuDensity").value=b.dataset.n;$("wuSlides").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));};
 $("openWu").onclick=()=>{$("wu").hidden=false;setTimeout(()=>$("wuText").focus(),50);};
 $("wuCancel").onclick=()=>{$("wu").hidden=true;};
 $("wuText").oninput=()=>{const n=($("wuText").value.match(/\S+/g)||[]).length;$("wuCount").textContent=n+" words";};
