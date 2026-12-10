@@ -123,7 +123,7 @@ details.brandbox[open] summary{margin-bottom:12px}
 .slide .glow{position:absolute;width:1000px;height:1000px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.55) 0%,rgba(255,255,255,.15) 40%,rgba(255,255,255,0) 68%)}
 .slide .photo{position:absolute;inset:0;background-size:cover;background-position:center top}
 .slide .shade{position:absolute;inset:0;background:linear-gradient(0deg,rgba(27,36,48,1) 0%,rgba(27,36,48,.95) 38%,rgba(27,36,48,.35) 66%,rgba(27,36,48,.1) 100%)}
-.slide.has-photo{color:var(--cream)}
+.slide.photo-cover{color:var(--cream)}
 .slide .wm{position:absolute;left:-10px;bottom:170px;font-family:var(--display);font-style:italic;font-weight:800;font-size:300px;line-height:.85;white-space:nowrap;color:rgba(27,36,48,.05)}
 .slide.ivory .wm,.slide.orange .wm{color:rgba(247,241,232,.06)}
 .slide .rail{position:absolute;left:0;right:0;bottom:150px;height:3px;background:var(--red)}
@@ -143,15 +143,15 @@ details.brandbox[open] summary{margin-bottom:12px}
 .slide .swipe .pg{font-family:var(--ui);font-style:normal;font-weight:600;font-size:22px;opacity:.55;margin-right:8px}
 .slide .swipe svg{width:62px;height:20px}
 .slide .body{position:relative;flex:1;display:flex;flex-direction:column;justify-content:center;padding-bottom:110px}
-.slide.has-photo .body{justify-content:flex-end;padding-bottom:140px}
+.slide.photo-cover .body{justify-content:flex-end;padding-bottom:140px}
 .slide .kicker{display:flex;align-items:center;gap:14px;font-weight:700;font-size:24px;letter-spacing:4px;text-transform:uppercase;color:var(--red);margin-bottom:30px}
 .slide .kicker:before{content:"";width:44px;height:3px;background:currentColor;display:block}
-.slide.ivory .kicker,.slide.has-photo .kicker{color:#FF6B6F}
+.slide.ivory .kicker,.slide.photo-cover .kicker{color:#FF6B6F}
 .slide.orange .kicker{color:var(--cream)}
 .slide .h{font-family:var(--display);font-weight:800;line-height:1.06;letter-spacing:-.5px;margin:0}
 .slide .xl{font-size:124px}.slide .l{font-size:102px}.slide .m{font-size:82px}.slide .s{font-size:64px}
 .slide .o{color:var(--red);font-style:italic}
-.slide.ivory .o,.slide.has-photo .o{color:#FF6B6F}
+.slide.ivory .o,.slide.photo-cover .o{color:#FF6B6F}
 .slide.orange .o{color:var(--ink)}
 .slide .serif{font-family:var(--display);font-style:italic;font-weight:700}
 .slide .sub{font-size:50px;line-height:1.22;margin-top:32px;opacity:.9}
@@ -198,6 +198,69 @@ details.brandbox[open] summary{margin-bottom:12px}
 .slide .txt b{font-family:var(--display);font-style:italic;font-weight:700}
 .slide .txt .r{opacity:.8}
 .slide.orange .txt{border-left-color:var(--cream)}
+.slide{--acc:#D7262E;--accText:#F7F1E8;--card:#F8F2EA;--card2:#E2D6C6;--cardB:rgba(27,36,48,.10);--frame:#FFFFFF;--ovl:239,230,218;--ovlc:#EFE6DA;--mut:rgba(27,36,48,.62);--dispW:800;--dispCase:none}
+.slide.ivory{--acc:#FF6B6F;--accText:#1B2430;--card:rgba(247,241,232,.07);--card2:#2C3747;--cardB:rgba(247,241,232,.14);--frame:#F7F1E8;--ovl:27,36,48;--ovlc:#1B2430;--mut:rgba(247,241,232,.65)}
+.slide.orange{--acc:#1B2430;--accText:#F7F1E8;--card:rgba(247,241,232,.14);--card2:#C21F27;--cardB:rgba(247,241,232,.24);--frame:#F7F1E8;--ovl:215,38,46;--ovlc:#D7262E;--mut:rgba(247,241,232,.82)}
+
+/* ===== v2: photo on every layout + new layouts (shared, driven by per-theme tokens) ===== */
+.slide .photo{position:absolute;inset:0;background-size:cover;background-repeat:no-repeat}
+.slide.photo-full .shade{background:rgba(var(--ovl),.62)}
+.slide.photo-full.shade-lt .shade{background:rgba(var(--ovl),.42)}
+.slide.photo-full.shade-st .shade{background:rgba(var(--ovl),.82)}
+.slide.photo-cover.shade-lt .shade{opacity:.8}
+.slide.photo-cover.shade-st .shade{background:rgba(var(--ovl),.86)}
+.slide .muted2{color:var(--mut)}
+/* testimonial */
+.slide.lay-testimonial .body{align-items:center;text-align:center}
+.slide.lay-testimonial .kicker{align-self:center}
+.slide .tframe{position:relative;width:400px;height:400px;margin:0 auto 46px;flex:none}
+.slide .tback{position:absolute;inset:0;border-radius:44px;background:var(--acc);transform:rotate(7deg)}
+.slide .tpic{position:absolute;inset:0;border-radius:44px;border:14px solid var(--frame);background-color:var(--card2);background-size:cover;background-repeat:no-repeat;transform:rotate(-3deg);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.slide .tpic svg{width:180px;height:180px;color:var(--mut)}
+.slide .tbadge{position:absolute;right:-34px;bottom:-30px;width:118px;height:118px;border-radius:50%;background:var(--acc);color:var(--accText);border:10px solid var(--frame);display:flex;align-items:center;justify-content:center;font-family:Georgia,serif;font-weight:700;font-size:120px;line-height:1;padding-top:44px}
+.slide .stars{display:flex;gap:10px;justify-content:center;color:var(--acc);margin-bottom:26px}
+.slide .stars svg{width:46px;height:46px}
+.slide .tquote{font-size:52px;line-height:1.28;max-width:900px}
+.slide .tquote.md{font-size:44px}.slide .tquote.sm{font-size:38px}
+.slide .tname{margin-top:34px;font-family:var(--display);font-weight:var(--dispW);font-size:44px;letter-spacing:.5px;text-transform:var(--dispCase)}
+.slide .trole{margin-top:8px;font-size:28px;font-weight:600;color:var(--mut);letter-spacing:1px}
+/* framed photo card */
+.slide .pwrap{position:relative;height:var(--pH,540px);margin:6px 10px 56px;flex:none}
+.slide .pwrap .pback{position:absolute;inset:0;border-radius:34px;background:var(--acc);transform:rotate(2.5deg) translate(14px,14px)}
+.slide .pwrap .ppic{position:absolute;inset:0;border-radius:34px;border:12px solid var(--frame);background-color:var(--card2);background-size:cover;background-repeat:no-repeat;transform:rotate(-1.5deg);display:flex;align-items:center;justify-content:center}
+.slide .pwrap .ppic svg{width:160px;height:160px;color:var(--mut)}
+.slide .pwrap .ptag{position:absolute;left:34px;bottom:-26px;background:var(--acc);color:var(--accText);font-weight:800;font-size:24px;letter-spacing:3px;text-transform:uppercase;padding:14px 26px;border-radius:100px;transform:rotate(-2deg)}
+/* split: photo on top half */
+.slide .splitimg{position:absolute;left:0;right:0;top:0;height:780px;background-color:var(--card2);background-size:cover;background-repeat:no-repeat}
+.slide .splitfade{position:absolute;left:0;right:0;top:0;height:782px;background:linear-gradient(180deg,rgba(var(--ovl),.9) 0%,rgba(var(--ovl),.45) 18%,rgba(var(--ovl),0) 34%,rgba(var(--ovl),0) 52%,rgba(var(--ovl),1) 100%)}
+.slide.lay-split .body{justify-content:flex-end}
+.slide.lay-split .top{color:#fff}
+/* stats */
+.slide .stats{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:46px}
+.slide .stat{background:var(--card);border:2px solid var(--cardB);border-radius:26px;padding:34px 34px 30px}
+.slide .stat.wide{grid-column:1 / -1}
+.slide .sv{font-family:var(--display);font-weight:var(--dispW);font-size:112px;line-height:1;color:var(--acc);letter-spacing:-1px;white-space:nowrap}
+.slide .stat.wide .sv{font-size:140px}
+.slide .sl{margin-top:14px;font-size:32px;font-weight:600;line-height:1.3}
+/* myth vs fact */
+.slide .mf{border-radius:28px;padding:38px 42px;margin-top:26px}
+.slide .mf.myth{background:var(--card);border:2px dashed var(--cardB)}
+.slide .mf.fact{background:var(--acc);color:var(--accText)}
+.slide .mfl{display:flex;align-items:center;gap:14px;font-weight:800;font-size:26px;letter-spacing:4px;text-transform:uppercase}
+.slide .mfl i{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none}
+.slide .mf.myth .mfl i{background:var(--mut);color:var(--ovlc)}
+.slide .mf.fact .mfl i{background:var(--accText);color:var(--acc)}
+.slide .mfl svg{width:28px;height:28px}
+.slide .mft{margin-top:20px;font-size:44px;line-height:1.3;font-weight:600}
+.slide .mf.myth .mft{opacity:.72;font-style:italic}
+.slide .mf.fact .mft{font-weight:700}
+/* timeline */
+.slide .tl{position:relative;margin-top:46px;display:flex;flex-direction:column;gap:30px}
+.slide .tl:before{content:"";position:absolute;left:37px;top:20px;bottom:20px;width:4px;background:var(--cardB)}
+.slide .tli{position:relative;display:flex;gap:34px;align-items:flex-start}
+.slide .tld{width:78px;height:78px;border-radius:50%;background:var(--acc);color:var(--accText);display:flex;align-items:center;justify-content:center;font-family:var(--display);font-weight:var(--dispW);font-size:38px;flex:none;border:6px solid var(--ovlc)}
+.slide .tlt{font-size:40px;font-weight:700;line-height:1.25;padding-top:14px}
+.slide .tls{font-size:30px;line-height:1.4;margin-top:6px;color:var(--mut)}
 </style>
 </head><body>
 <div id="gate" hidden><form id="gateForm"><div class="sq">J</div><h1>Tutor J Studio</h1><label for="pass" style="color:var(--muted)">Enter your passcode</label><input id="pass" type="password" autocomplete="current-password" autofocus><button class="btn primary" type="submit" style="justify-content:center">Open</button><div class="msg" id="gateMsg"></div></form></div>
@@ -210,6 +273,7 @@ details.brandbox[open] summary{margin-bottom:12px}
     <select id="starter" class="btn">
       <option value="">Start from…</option>
       <option value="cover">Single cover (for an old post)</option>
+      <option value="tour">New layouts: testimonial, stats and more</option>
       <option value="blank">New 6-slide carousel</option>
       <option value="intake">Example: January intake</option>
     </select>
@@ -279,6 +343,12 @@ const TYPES = {
   quote:     {label:"Big quote", fields:["head","sub"]},
   compare:   {label:"Two-column table", fields:["kicker","head","left","right","items"]},
   text:      {label:"Text slide (paragraph)", fields:["kicker","body"]},
+  testimonial:{label:"Testimonial (framed photo)", fields:["kicker","img","body","cname","crole"]},
+  photoCard: {label:"Framed photo + text", fields:["kicker","img","imgTag","head","body"]},
+  split:     {label:"Half photo, half text", fields:["kicker","img","head","body"]},
+  stats:     {label:"Big numbers (stats)", fields:["kicker","head","items","body"]},
+  mythFact:  {label:"Myth vs fact", fields:["kicker","myth","fact"]},
+  timeline:  {label:"Steps timeline", fields:["kicker","head","items"]},
   cta:       {label:"Closing slide (contact card)", fields:["kicker","head","sub"]},
 };
 const FIELD = {
@@ -292,10 +362,28 @@ const FIELD = {
   style:{label:"List style",type:"select",options:[["num","Numbers 01, 02, 03"],["check","Orange ticks"]]},
   left:{label:"Left column title",type:"input"},
   right:{label:"Right column title",type:"input"},
-  photo:{label:"Photo (optional)",type:"file",hint:"A photo of you makes covers stop the scroll. Text sits at the bottom."},
+  photo:{label:"Background photo (optional)",type:"file",hint:"Fills the whole slide behind your text. Works on every layout."},
+  img:{label:"Framed photo",type:"file",hint:"Sits inside a frame on the slide, not behind it."},
+  imgTag:{label:"Label on the photo (optional)",type:"input",hint:"e.g. Site visit, Before, Handover day"},
+  photoPos:{label:"Photo focus",type:"select",options:[["top","Top (faces)"],["center","Center"],["bottom","Bottom"]]},
+  shade:{label:"Darken photo",type:"select",options:[["lt","Light"],["md","Medium"],["st","Strong (easiest to read)"]]},
+  cname:{label:"Client name",type:"input"},
+  crole:{label:"Client detail (optional)",type:"input",hint:"e.g. Bought a plot in Mowe, or Lives in London"},
+  myth:{label:"The myth",type:"textarea"},
+  fact:{label:"The fact",type:"textarea",hint:"Put *stars* around a word to highlight it."},
 };
-const S = (type,theme,o)=>Object.assign({type,theme,kicker:"",head:"",sub:"",body:"",big:"",wm:"",items:"",style:"num",left:"",right:"",photo:""},o);
+for(const t of Object.values(TYPES)){ if(!t.fields.includes("photo")) t.fields.push("photo"); t.fields.push("photoPos","shade"); }
+FIELD.items.hint="One per line. Stats: 400% | Growth in 5 years. Timeline: Step | short detail. Table: left | right";
+const S = (type,theme,o)=>Object.assign({type,theme,kicker:"",head:"",sub:"",body:"",big:"",wm:"",items:"",style:"num",left:"",right:"",photo:"",img:"",imgTag:"",photoPos:"center",shade:"md",cname:"",crole:"",myth:"",fact:""},o);
 const PRESETS = {
+  tour:()=>[
+    S("testimonial","navy",{kicker:"Student story",body:"Paste what your student said here. Keep it short, specific and in their own *words.*",cname:"Student name",crole:"MSc student, University of Leeds"}),
+    S("photoCard","ivory",{kicker:"Offer day",imgTag:"Offer received",head:"Another *offer* letter in.",body:"Add a framed photo, then share the story in one or two lines."}),
+    S("split","navy",{kicker:"Study in the UK",head:"Picture your *first day* on campus.",body:"Top half photo, bottom half story."}),
+    S("stats","navy",{kicker:"By the numbers",head:"UK study at a *glance:*",items:"3 | Intakes a year: Jan, May, Sep\n1 year | Most taught master's degrees"}),
+    S("mythFact","ivory",{kicker:"Myth vs fact",myth:"You need perfect grades to study in the UK.",fact:"Many universities look at your *whole* application, not just grades."}),
+    S("timeline","navy",{kicker:"How it works",head:"Your path to the *UK:*",items:"Consultation | We review your goals and documents\nApplication | We apply to the right universities\nOffer | You accept your best offer\nVisa | We prepare your visa file"}),
+    S("cta","orange",{kicker:"Let's talk",head:"Planning to study in the UK?",sub:"Send me a message today."})],
   cover:()=>[S("cover","navy",{kicker:"UK study tips",head:"Getting an offer means *nothing* if your sponsor won't fund it.",sub:"Sort this out before you apply."})],
   blank:()=>[
     S("cover","navy",{kicker:"Topic",head:"Your big *hook* goes here.",sub:"One line that makes them swipe."}),
@@ -330,17 +418,28 @@ const ICON={
   web:'<svg viewBox="0 0 32 32" fill="none" stroke="#FF8A8E" stroke-width="2.2"><circle cx="16" cy="16" r="11"/><path d="M5 16h22M16 5c4 4 4 18 0 22M16 5c-4 4-4 18 0 22"/></svg>',
   pin:'<svg viewBox="0 0 32 32" fill="none" stroke="#FF8A8E" stroke-width="2.2"><path d="M16 29s9-8 9-15a9 9 0 0 0-18 0c0 7 9 15 9 15z"/><circle cx="16" cy="14" r="3"/></svg>',
 };
+const ICON2={
+  star:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z"/></svg>',
+  person:'<svg viewBox="0 0 48 48" fill="currentColor"><circle cx="24" cy="17" r="9"/><path d="M6 44c1.5-10 9-15 18-15s16.5 5 18 15z"/></svg>',
+  image:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3"><rect x="5" y="9" width="38" height="30" rx="4"/><circle cx="17" cy="20" r="4"/><path d="M5 34l11-10 9 8 6-5 12 10"/></svg>',
+  x:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"><path d="M9 9l14 14M23 9L9 23"/></svg>',
+  ok:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 16l6 6 12-13"/></svg>',
+};
 const GLOWS=["left:-350px;top:-350px","right:-450px;bottom:-350px","left:-400px;bottom:-400px","right:-350px;top:-350px"];
 
 function headSize(t,base){const n=(t||"").replace(/\*/g,"").length; const sizes=["xl","l","m","s"]; let i=sizes.indexOf(base); if(n>34&&i<1)i=1; if(n>56&&i<2)i=2; if(n>90)i=3; return sizes[i];}
 function lines(s){return String(s||"").split("\n").map(x=>x.trim()).filter(Boolean);}
 
 function slideHTML(s,i,n){
+  if(s.photo==="@idb"||s.img==="@idb") s={...s,photo:s.photo==="@idb"?"":s.photo,img:s.img==="@idb"?"":s.img};
   const b=state.brand, cls=["slide",s.theme==="navy"?"":s.theme]; if(i===0)cls.push("first"); if(i===n-1)cls.push("last");
-  const hasPhoto=s.type==="cover"&&s.photo; if(hasPhoto)cls.push("has-photo");
+  const hasPhoto=!!s.photo; if(hasPhoto)cls.push("has-photo",s.type==="cover"?"photo-cover":"photo-full","shade-"+(s.shade||"md"));
+  cls.push("lay-"+s.type);
+  const pos=({top:"center 18%",center:"center center",bottom:"center 85%"})[s.photoPos||"center"];
   let bg='<div class="grid-bg"></div>';
   if(s.theme==="navy"&&!hasPhoto) bg+=`<div class="glow" style="${GLOWS[i%4]}"></div>`;
-  if(hasPhoto) bg+=`<div class="photo" style="background-image:url('${s.photo}')"></div><div class="shade"></div>`;
+  if(hasPhoto) bg+=`<div class="photo" style="background-image:url('${s.photo}');background-position:${pos}"></div><div class="shade"></div>`;
+  if(s.type==="split") bg+=`<div class="splitimg" style="${s.img?`background-image:url('${s.img}');background-position:${pos}`:""}"></div><div class="splitfade"></div>`;
   if(s.wm&&!hasPhoto) bg+=`<div class="wm">${esc(s.wm)}</div>`;
   bg+='<div class="rail"></div>'+(i===0?'<div class="dot" style="left:78px"></div>':'')+(i===n-1&&n>1?'<div class="dot" style="right:78px"></div>':'');
   const k=s.kicker?`<div class="kicker">${esc(s.kicker)}</div>`:"";
@@ -354,6 +453,12 @@ function slideHTML(s,i,n){
     case "quote": body=`<div class="qmark">&ldquo;</div><div class="quote serif">${hilite(s.head)}</div>${s.sub?`<p class="small">${esc(s.sub)}</p>`:""}`;break;
     case "compare": {const it=lines(s.items).map(l=>l.split("|").map(x=>x.trim())); body=`${k}<h2 class="h m">${orange(s.head)}</h2><table class="cmp"><tr><th>${esc(s.left)}</th><th>${esc(s.right)}</th></tr>${it.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1]||"")}</td></tr>`).join("")}</table>`;break;}
     case "text": {const L=(s.body||"").replace(/\*/g,"").length; const ss=sentences(s.body||""); const f=ss.shift()||""; body=`${k}<p class="txt ${L>300?"sm":L>190?"md":""}"><b>${hilite(f)}</b> <span class="r">${hilite(ss.join(" "))}</span></p>`;break;}
+    case "testimonial": {const L=(s.body||"").replace(/\*/g,"").length; body=`${k}<div class="tframe"><div class="tback"></div><div class="tpic" style="${s.img?`background-image:url('${s.img}');background-position:${pos}`:""}">${s.img?"":ICON2.person}</div><div class="tbadge">&ldquo;</div></div><div class="stars">${ICON2.star.repeat(5)}</div><div class="tquote serif ${L>220?"sm":L>120?"md":""}">${hilite(s.body)}</div>${s.cname?`<div class="tname">${esc(s.cname)}</div>`:""}${s.crole?`<div class="trole">${esc(s.crole)}</div>`:""}`;break;}
+    case "photoCard": body=`${k}<div class="pwrap"><div class="pback"></div><div class="ppic" style="${s.img?`background-image:url('${s.img}');background-position:${pos}`:""}">${s.img?"":ICON2.image}</div>${s.imgTag?`<div class="ptag">${esc(s.imgTag)}</div>`:""}</div><h2 class="h ${headSize(s.head,"m")}">${orange(s.head)}</h2>${s.body?`<p class="lead" style="margin-top:22px">${hilite(s.body)}</p>`:""}`;break;
+    case "split": body=`${k}<h2 class="h ${headSize(s.head,"m")}">${orange(s.head)}</h2>${s.body?`<p class="lead" style="margin-top:22px">${hilite(s.body)}</p>`:""}`;break;
+    case "stats": {const it=lines(s.items).slice(0,4).map(l=>l.split("|").map(x=>x.trim())); body=`${k}<h2 class="h ${headSize(s.head,"m")}">${orange(s.head)}</h2><div class="stats">${it.map((r,j)=>`<div class="stat ${it.length%2===1&&j===0?"wide":""}"><div class="sv">${esc(r[0])}</div><div class="sl">${esc(r[1]||"")}</div></div>`).join("")}</div>${s.body?`<p class="lead">${hilite(s.body)}</p>`:""}`;break;}
+    case "mythFact": body=`${k}<div class="mf myth"><div class="mfl"><i>${ICON2.x}</i>Myth</div><div class="mft">${esc(s.myth)}</div></div><div class="mf fact"><div class="mfl"><i>${ICON2.ok}</i>Fact</div><div class="mft">${hilite(s.fact)}</div></div>`;break;
+    case "timeline": {const it=lines(s.items).slice(0,5).map(l=>l.split("|").map(x=>x.trim())); body=`${k}<h2 class="h ${headSize(s.head,"m")}">${orange(s.head)}</h2><div class="tl">${it.map((r,j)=>`<div class="tli"><div class="tld">${j+1}</div><div><div class="tlt">${orange(r[0])}</div>${r[1]?`<div class="tls">${esc(r[1])}</div>`:""}</div></div>`).join("")}</div>`;break;}
     case "cta": body=`${k}<h2 class="h ${headSize(s.head,"l")}">${orange(s.head)}</h2>${s.sub?`<div class="sub serif">${hilite(s.sub)}</div>`:""}
       <div class="card"><div class="nm">${esc(b.name)}</div><div class="role">${esc(b.role)}</div><div class="lines">
       <div>${ICON.ig}${esc(b.ig)}</div><div>${ICON.ph}${esc(b.phone)}</div></div></div>`;break;
@@ -368,9 +473,14 @@ function slideHTML(s,i,n){
 }
 
 /* ---------- UI ---------- */
+const IDB={db:null,open(){return this.db||(this.db=new Promise((res,rej)=>{try{const r=indexedDB.open(KEY+"-db",1);r.onupgradeneeded=()=>r.result.createObjectStore("kv");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);}catch(e){rej(e)}}));},
+  async get(k){const db=await this.open();return new Promise((res,rej)=>{const q=db.transaction("kv").objectStore("kv").get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error);});},
+  async set(k,v){const db=await this.open();return new Promise((res,rej)=>{const t=db.transaction("kv","readwrite");t.objectStore("kv").put(v,k);t.oncomplete=()=>res();t.onerror=()=>rej(t.error);});}};
+let idbOk=true, saveTimer=null;
 function save(){
-  try{localStorage.setItem(KEY,JSON.stringify(state));}
-  catch(e){try{localStorage.setItem(KEY,JSON.stringify({...state,slides:state.slides.map(s=>({...s,photo:""}))}));setStatus("Saved, but photos are too large to keep after you close this page.","");}catch(_){}}
+  const slim={...state,slides:state.slides.map(x=>({...x,photo:x.photo?"@idb":"",img:x.img?"@idb":""}))};
+  try{localStorage.setItem(KEY,JSON.stringify(slim));}catch(e){}
+  clearTimeout(saveTimer); saveTimer=setTimeout(()=>{IDB.set("state",JSON.parse(JSON.stringify(state))).catch(()=>{idbOk=false;setStatus("Your photos could not be saved on this device. Download your slides before closing.","err");});},250);
 }
 function setStatus(t,c){const el=$("status");el.textContent=t;el.className="status "+(c||"");}
 function fit(){const st=$("stage");$("big").style.transform=`scale(${st.clientWidth/1080})`;}
@@ -388,11 +498,13 @@ function renderForm(){
   <div class="field"><label for="f_type">Layout</label><select id="f_type">${Object.entries(TYPES).map(([k,v])=>`<option value="${k}" ${k===s.type?"selected":""}>${v.label}</option>`).join("")}</select></div>
   <div class="field"><span style="font-size:13px;font-weight:600">Background</span><div class="themes">${["navy","ivory","orange"].map(t=>`<button type="button" data-t="${t}" class="${s.theme===t?"on":""}">${({navy:"Paper",ivory:"Ink",orange:"Red"})[t]}</button>`).join("")}</div></div>`;
   for(const f of TYPES[s.type].fields){
+    if((f==="photoPos"||f==="shade")&&!s.photo&&!s.img) continue;
+    if(f==="shade"&&!s.photo) continue;
     const d=FIELD[f]; let lab=d.label; if(f==="head"&&s.type==="quote")lab="Quote";
     let input;
     if(d.type==="textarea") input=`<textarea id="f_${f}" rows="${f==="items"?5:3}">${esc(s[f])}</textarea>`;
     else if(d.type==="select") input=`<select id="f_${f}">${d.options.map(([v,l])=>`<option value="${v}" ${s[f]===v?"selected":""}>${l}</option>`).join("")}</select>`;
-    else if(d.type==="file") input=`<input id="f_${f}" type="file" accept="image/*">${s.photo?`<button type="button" class="btn ghost" id="rmPhoto" style="align-self:flex-start">Remove photo</button>`:""}`;
+    else if(d.type==="file") input=`<input id="f_${f}" type="file" accept="image/*">${s[f]?`<button type="button" class="btn ghost" id="rm_${f}" style="align-self:flex-start">Remove photo</button>`:""}`;
     else input=`<input id="f_${f}" value="${esc(s[f])}">`;
     h+=`<div class="field"><label for="f_${f}">${lab}</label>${input}${d.hint?`<span class="hint">${d.hint}</span>`:""}</div>`;
   }
@@ -402,10 +514,9 @@ function renderForm(){
   $("form").querySelectorAll(".themes button").forEach(b=>b.onclick=()=>{s.theme=b.dataset.t;commit(true);});
   for(const f of TYPES[s.type].fields){
     const el=$("f_"+f); if(!el)continue;
-    if(FIELD[f].type==="file"){el.onchange=()=>{const file=el.files[0]; if(!file)return; downscale(file).then(url=>{s.photo=url;commit(true);});};continue;}
+    if(FIELD[f].type==="file"){el.onchange=()=>{const file=el.files[0]; if(!file)return; setStatus("Adding photo…",""); downscale(file).then(url=>{s[f]=url;commit(true);setStatus("Photo added.","ok");});};const rm=$("rm_"+f); if(rm)rm.onclick=()=>{s[f]="";commit(true);};continue;}
     el.oninput=el.onchange=()=>{s[f]=el.value;commit(false);};
   }
-  const rm=$("rmPhoto"); if(rm)rm.onclick=()=>{s.photo="";commit(true);};
 }
 function downscale(file){return new Promise(res=>{const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{const sc=Math.min(1,1400/Math.max(img.width,img.height));const c=document.createElement("canvas");c.width=img.width*sc;c.height=img.height*sc;c.getContext("2d").drawImage(img,0,0,c.width,c.height);res(c.toDataURL("image/jpeg",.86));};img.src=r.result;};r.readAsDataURL(file);});}
 function commit(full){save();renderPreview();if(full)renderForm();}
@@ -519,6 +630,10 @@ $("wuGo").onclick=()=>{const sl=writeupToSlides($("wuText").value,$("wuKicker").
   setStatus(`Made ${sl.length} slides. Check the cover headline first, then tap through each slide.`,"ok");window.scrollTo({top:0,behavior:"smooth"});};
 
 renderAll();
+IDB.get("state").then(full=>{
+  if(full&&Array.isArray(full.slides)&&full.slides.length){state={...state,...full,brand:{...BRAND0,...(full.brand||{})}};state.cur=Math.min(state.cur||0,state.slides.length-1);renderAll();}
+  else if(state.slides.some(x=>x.photo&&x.photo!=="@idb")){save();}
+}).catch(()=>{});
 document.fonts&&document.fonts.ready.then(fit);
 /* passcode gate: keeps casual visitors out (not bank-grade security) */
 const PASS_HASH="5bb1fa14bc92fb2e4b30bb9557cea4942e8841f6b48fc8f7f6281f48b3fdaa88";
