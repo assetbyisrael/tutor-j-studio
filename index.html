@@ -329,7 +329,8 @@ details.brandbox[open] summary{margin-bottom:12px}
   <div class="count" id="wuCount">0 words</div>
   <div class="opts">
     <div class="field"><label for="wuKicker">Topic label for the cover (optional)</label><input id="wuKicker" placeholder="e.g. UK study tips"></div>
-    <div class="field"><span style="font-size:13px;font-weight:600">Number of slides</span><input type="hidden" id="wuDensity" value="before"><div class="themes" id="wuSlides" role="group" aria-label="Number of slides"><button type="button" data-n="before" class="on">Like before</button><button type="button" data-n="10">10</button><button type="button" data-n="15">15</button><button type="button" data-n="20">20</button></div></div>
+    <div class="field"><label for="wuDensity">Text per slide</label><select id="wuDensity"><option value="short">Short (more slides, bigger text)</option><option value="medium" selected>Medium</option><option value="long">Long (fewer slides)</option></select></div>
+    <div class="field" style="grid-column:1/-1"><span style="font-size:13px;font-weight:600">Number of slides (optional)</span><input type="hidden" id="wuCountN" value=""><div class="themes" id="wuSlides" role="group" aria-label="Number of slides"><button type="button" data-n="10">10 slides</button><button type="button" data-n="15">15 slides</button><button type="button" data-n="20">20 slides</button></div><span class="hint">Tap one to get exactly that many slides. Tap it again to let the app decide, like it always has.</span></div>
   </div>
   <div class="acts"><button class="btn ghost" type="button" id="wuCancel">Cancel</button><button class="btn primary" type="button" id="wuGo">Make my carousel</button></div>
 </div></div>
@@ -570,7 +571,7 @@ const LIST_RE=/^\s*(?:[-•*▪➤✅✔️→]|\d{1,2}[.)])\s+/u;
 function clean(t){return t.replace(/\r/g,"").replace(/[\p{Extended_Pictographic}\u{1F3FB}-\u{1F3FF}\uFE0F\u200D]/gu,"").replace(/[ \t]+/g," ").replace(/ +([.,!?])/g,"$1").replace(/[—–]/g,", ").trim();}
 function sentences(p){return (p.match(/[^.!?]+[.!?]+["”’)\]]*|[^.!?]+$/g)||[]).map(x=>x.trim()).filter(Boolean);}
 function starLast(h){const m=h.match(/^(.*?)(\S+?)([.!?:,]*)$/s);return m&&m[2].length>2?`${m[1]}*${m[2]}${m[3]}*`:h;}
-function writeupToSlides(raw,kicker,density){
+function writeupToSlides(raw,kicker,density,count){
   const lines=clean(raw).split("\n").map(l=>l.trim()).filter(l=>!SIGN.test(l));
   // build blocks: paragraphs and lists
   const blocks=[];let cur=null;
@@ -593,16 +594,20 @@ function writeupToSlides(raw,kicker,density){
     const short=ls.find(x=>x.length<=70);cta=S("cta","orange",{kicker:"Let's talk",head:short||"Ready to make your move?",sub:short?"":(ls.join(" ").length<=200?ls.join(" "):"Send me a message today.")});
     if(short&&ls.length>1){const rest=ls.filter(x=>x!==short).join(" ");if(rest.length<=120)cta.sub=rest;}}
   if(!cta)cta=S("cta","orange",{kicker:"Let's talk",head:"Planning to study in the UK?",sub:"Send me a message today."});
+  const budgets={short:[150,190,240,300],medium:[230,290,350,420],long:[330,400,480,560]}[density]||[230,290,350,420];
   let body=[];
-  if(density==="before"){
-    // original behaviour, unchanged
-    for(const B of [230,290,350,420]){body=chunk(paras,B);if(body.length<=18)break;}
+  if(!count){
+    // no slide count picked: exactly the original behaviour
+    for(const B of budgets){body=chunk(paras,B);if(body.length<=18)break;}
     if(body.length>18)body=body.slice(0,18);
     body=smartLayouts(body);
   } else {
-    const room=Math.max(1,(+density||10)-2);
-    // small pieces first, give special pieces their own layout, then merge plain text until it fits
-    for(let B=150;B<=1600;B+=40){body=chunk(paras,B);if(body.length<=room)break;}
+    const room=Math.max(1,count-2);
+    let B=budgets[0]; body=chunk(paras,B);
+    if(body.length>room){ while(body.length>room&&B<1600){B+=40;body=chunk(paras,B);} }
+    else { // need more slides: cut smaller pieces, never more than asked for
+      for(let b2=B-20;b2>=90;b2-=20){const t=chunk(paras,b2);if(t.length>room)break;body=t;if(t.length===room)break;}
+    }
     body=smartLayouts(body);
     const plain=x=>x.type==="text"||x.type==="statement";
     while(body.length>room){let best=-1,bl=1e9;
@@ -695,11 +700,11 @@ function carryOver(x){
   const bodyF=has("body")?"body":has("fact")?"fact":has("sub")?"sub":has("items")?"items":has("head")?"head":null;
   if(bodyF&&pool.length){const j=bodyF==="items"?"\n":" "; x[bodyF]=[x[bodyF],pool.join(j)].filter(Boolean).join(j);}
 }
-$("wuSlides").onclick=e=>{const b=e.target.closest("button[data-n]");if(!b)return;$("wuDensity").value=b.dataset.n;$("wuSlides").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));};
+$("wuSlides").onclick=e=>{const b=e.target.closest("button[data-n]");if(!b)return;const on=!b.classList.contains("on");$("wuSlides").querySelectorAll("button").forEach(x=>x.classList.remove("on"));if(on)b.classList.add("on");$("wuCountN").value=on?b.dataset.n:"";};
 $("openWu").onclick=()=>{$("wu").hidden=false;setTimeout(()=>$("wuText").focus(),50);};
 $("wuCancel").onclick=()=>{$("wu").hidden=true;};
 $("wuText").oninput=()=>{const n=($("wuText").value.match(/\S+/g)||[]).length;$("wuCount").textContent=n+" words";};
-$("wuGo").onclick=()=>{const sl=writeupToSlides($("wuText").value,$("wuKicker").value.trim(),$("wuDensity").value);
+$("wuGo").onclick=()=>{const sl=writeupToSlides($("wuText").value,$("wuKicker").value.trim(),$("wuDensity").value,+$("wuCountN").value||0);
   if(!sl){$("wuCount").textContent="Paste your write-up first.";return;}
   state.slides=sl;state.cur=0;$("wu").hidden=true;commit(true);
   setStatus(`Made ${sl.length} slides. Check the cover headline first, then tap through each slide.`,"ok");window.scrollTo({top:0,behavior:"smooth"});};
