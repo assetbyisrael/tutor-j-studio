@@ -334,7 +334,7 @@ details.brandbox[open] summary{margin-bottom:12px}
   </div>
   <div class="acts"><button class="btn ghost" type="button" id="wuCancel">Cancel</button><button class="btn primary" type="button" id="wuGo">Make my carousel</button></div>
 </div></div>
-<div class="sheet" id="sheet" hidden><div class="sheet-inner"><strong>Press and hold each image, then choose “Save to Photos” (or right-click, “Save image as” on a computer).</strong><div id="sheetImgs"></div><button class="btn primary" type="button" id="sheetClose">Done</button></div></div>
+<div class="sheet" id="sheet" hidden><div class="sheet-inner"><button class="btn primary" type="button" id="sheetSave" style="width:100%;justify-content:center;font-size:17px;padding:15px;margin-bottom:12px" hidden>Save all to Photos</button><div id="sheetMsg" style="font-size:13px;margin-bottom:8px"></div><strong id="sheetTip">Press and hold each image, then choose “Save to Photos” (or right-click, “Save image as” on a computer).</strong><div id="sheetImgs"></div><button class="btn primary" type="button" id="sheetClose">Done</button></div></div>
 
 <script>
 const TYPES = {
@@ -538,31 +538,56 @@ $("starter").onchange=e=>{const v=e.target.value;if(!v)return;state.slides=PRESE
 window.addEventListener("resize",fit);
 
 /* ---------- export ---------- */
-async function toBlob(i){
+async function toBlob(i,type){
   const holder=$("export"); holder.innerHTML=slideHTML(state.slides[i],i,state.slides.length);
   await document.fonts.ready;
   const canvas=await html2canvas(holder.firstElementChild,{width:1080,height:1350,scale:1,backgroundColor:null,logging:false,useCORS:true});
   holder.innerHTML="";
-  return await new Promise(r=>canvas.toBlob(r,"image/png"));
+  return await new Promise(r=>canvas.toBlob(r,type||"image/png",0.95));
 }
 function slug(){const h=(state.slides[0].head||"slide").replace(/\*/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,40);return h||"carousel";}
 const isTouch=matchMedia("(pointer:coarse)").matches;
+/* Phones only open the save menu straight after a tap. Making many slides takes a few seconds,
+   so if the phone refuses, we show one big "Save all to Photos" button: a fresh tap that always works. */
 async function shareFiles(files){
-  if(isTouch&&navigator.canShare&&navigator.canShare({files})){try{await navigator.share({files});setStatus("Done. Choose “Save Images” to put them in your gallery.","ok");return true;}catch(e){if(e&&e.name==="AbortError"){setStatus("Cancelled.","");return true;}}}
-  return false;
+  if(!(isTouch&&navigator.canShare&&navigator.canShare({files})))return "unsupported";
+  try{await navigator.share({files});setStatus("Done. Choose “Save Images” to put them in your gallery.","ok");return "ok";}
+  catch(e){if(e&&e.name==="AbortError"){setStatus("Cancelled.","");return "cancel";}return "retry";}
 }
 function downloadBlob(name,blob){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000);setStatus("Downloaded "+name,"ok");}
-function showSheet(blobs){$("sheetImgs").innerHTML="";blobs.forEach(b=>{const img=new Image();img.src=URL.createObjectURL(b);img.alt="Slide image";$("sheetImgs").appendChild(img);});$("sheet").hidden=false;}
+let pendingFiles=null;
+function showSheet(blobs,files){
+  $("sheetImgs").innerHTML="";$("sheetMsg").textContent="";
+  blobs.forEach(b=>{const img=new Image();img.src=URL.createObjectURL(b);img.alt="Slide image";$("sheetImgs").appendChild(img);});
+  const canAll=!!(files&&navigator.canShare&&navigator.canShare({files}));
+  pendingFiles=canAll?files:null;
+  $("sheetSave").hidden=!canAll;
+  $("sheetSave").textContent=files&&files.length>1?`Save all ${files.length} slides to Photos`:"Save to Photos";
+  $("sheetTip").textContent=canAll?"Or press and hold each image below, then choose “Save to Photos”.":"Press and hold each image, then choose “Save to Photos” (or right-click, “Save image as” on a computer).";
+  $("sheet").hidden=false;
+}
+$("sheetSave").onclick=async()=>{
+  if(!pendingFiles)return;
+  const r=await shareFiles(pendingFiles);
+  if(r==="ok"){$("sheet").hidden=true;}
+  else if(r==="retry"||r==="unsupported"){$("sheetMsg").textContent="The save menu didn't open. Press and hold each image below instead.";}
+};
 $("sheetClose").onclick=()=>{$("sheet").hidden=true;};
 $("dlOne").onclick=async()=>{const btn=$("dlOne");btn.disabled=true;setStatus("Preparing slide…","");
-  try{const blob=await toBlob(state.cur);const name=`${slug()}-slide-${String(state.cur+1).padStart(2,"0")}.png`;const f=new File([blob],name,{type:"image/png"});if(!(await shareFiles([f]))){if(isTouch){showSheet([blob]);setStatus("","");}else downloadBlob(name,blob);}}
-  catch(e){setStatus("Couldn't make the image. Try again in a moment.","err");}btn.disabled=false;};
+  try{
+    const type=isTouch?"image/jpeg":"image/png", ext=isTouch?"jpg":"png";
+    const blob=await toBlob(state.cur,type);const name=`${slug()}-slide-${String(state.cur+1).padStart(2,"0")}.${ext}`;const f=new File([blob],name,{type});
+    if(!isTouch){downloadBlob(name,blob);}
+    else{const r=await shareFiles([f]);if(r!=="ok"&&r!=="cancel"){showSheet([blob],[f]);setStatus("","");}}
+  }catch(e){setStatus("Couldn't make the image. Try again in a moment.","err");}btn.disabled=false;};
 $("dlAll").onclick=async()=>{const btn=$("dlAll");btn.disabled=true;
-  try{const blobs=[];for(let i=0;i<state.slides.length;i++){setStatus(`Preparing slide ${i+1} of ${state.slides.length}…`,"");blobs.push(await toBlob(i));}
-    const files=blobs.map((b,i)=>new File([b],`${slug()}-${String(i+1).padStart(2,"0")}.png`,{type:"image/png"}));
-    if(await shareFiles(files)){}else if(isTouch){showSheet(blobs);setStatus("","");}
-    else{const zip=new JSZip();files.forEach(f=>zip.file(f.name,f));downloadBlob(`${slug()}.zip`,await zip.generateAsync({type:"blob"}));}}
-  catch(e){setStatus("Couldn't make the images. Try again in a moment.","err");}btn.disabled=false;};
+  try{
+    const type=isTouch?"image/jpeg":"image/png", ext=isTouch?"jpg":"png";
+    const blobs=[];for(let i=0;i<state.slides.length;i++){setStatus(`Preparing slide ${i+1} of ${state.slides.length}…`,"");blobs.push(await toBlob(i,type));}
+    const files=blobs.map((b,i)=>new File([b],`${slug()}-${String(i+1).padStart(2,"0")}.${ext}`,{type}));
+    if(!isTouch){const zip=new JSZip();files.forEach(f=>zip.file(f.name,f));downloadBlob(`${slug()}.zip`,await zip.generateAsync({type:"blob"}));}
+    else{const r=await shareFiles(files);if(r!=="ok"&&r!=="cancel"){showSheet(blobs,files);setStatus("All slides are ready. Tap “Save all to Photos”.","ok");}}
+  }catch(e){setStatus("Couldn't make the images. Try again in a moment.","err");}btn.disabled=false;};
 
 /* ---------- write-up to carousel (rule-based, works offline) ---------- */
 const SIGN=/(@jennifer_olawore|^\+?\s*234[\d\s]{6,}|^0[789]\d{9}$|Jennifer\s+Olawore|^Tutor[_ ]?J\.?$|linktr\.ee)/i;
