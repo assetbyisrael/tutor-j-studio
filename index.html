@@ -318,6 +318,7 @@ details.brandbox[open] summary{margin-bottom:12px}
     <div class="stage" id="stage"><div class="scaler" id="big"></div></div>
     <div class="strip" id="strip" aria-label="All slides"></div>
     <div class="status" id="status" role="status">Your work saves in this browser automatically.</div>
+    <div class="appver" style="text-align:center;font-size:11px;color:var(--muted);opacity:.7;margin-top:6px">App version 14 Dec 2026</div>
   </section>
 </main>
 <div id="export" aria-hidden="true"></div>
@@ -538,12 +539,21 @@ $("starter").onchange=e=>{const v=e.target.value;if(!v)return;state.slides=PRESE
 window.addEventListener("resize",fit);
 
 /* ---------- export ---------- */
+const pause=ms=>new Promise(r=>setTimeout(r,ms));
+function withTimeout(p,ms){return Promise.race([p,new Promise((_,j)=>setTimeout(()=>j(new Error("timeout")),ms))]);}
+/* Only the slide being saved is copied for the picture. Copying the whole page (all previews and photos)
+   for every slide is what made phones run out of memory on long carousels. */
 async function toBlob(i,type){
   const holder=$("export"); holder.innerHTML=slideHTML(state.slides[i],i,state.slides.length);
   await document.fonts.ready;
-  const canvas=await html2canvas(holder.firstElementChild,{width:1080,height:1350,scale:1,backgroundColor:null,logging:false,useCORS:true});
-  holder.innerHTML="";
-  return await new Promise(r=>canvas.toBlob(r,type||"image/png",0.95));
+  const keep=el=>el===holder||holder.contains(el)||el.contains(holder)||el.tagName==="HEAD"||!!(el.closest&&el.closest("head"));
+  let canvas=null;
+  try{
+    canvas=await withTimeout(html2canvas(holder.firstElementChild,{width:1080,height:1350,scale:1,backgroundColor:null,logging:false,useCORS:true,imageTimeout:15000,ignoreElements:el=>!keep(el)}),60000);
+    const blob=await withTimeout(new Promise(r=>canvas.toBlob(r,type||"image/png",0.92)),30000);
+    if(!blob)throw new Error("empty");
+    return blob;
+  }finally{holder.innerHTML="";if(canvas){canvas.width=0;canvas.height=0;}}
 }
 function slug(){const h=(state.slides[0].head||"slide").replace(/\*/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,40);return h||"carousel";}
 const isTouch=matchMedia("(pointer:coarse)").matches;
@@ -558,7 +568,7 @@ function downloadBlob(name,blob){const a=document.createElement("a");a.href=URL.
 let pendingFiles=null;
 function showSheet(blobs,files){
   $("sheetImgs").innerHTML="";$("sheetMsg").textContent="";
-  blobs.forEach(b=>{const img=new Image();img.src=URL.createObjectURL(b);img.alt="Slide image";$("sheetImgs").appendChild(img);});
+  blobs.forEach(b=>{const img=new Image();img.decoding="async";img.loading="lazy";img.src=URL.createObjectURL(b);img.alt="Slide image";$("sheetImgs").appendChild(img);});
   const canAll=!!(files&&navigator.canShare&&navigator.canShare({files}));
   pendingFiles=canAll?files:null;
   $("sheetSave").hidden=!canAll;
@@ -580,15 +590,24 @@ $("dlOne").onclick=async()=>{const btn=$("dlOne");btn.disabled=true;setStatus("P
     if(!isTouch){downloadBlob(name,blob);}
     else{const r=await shareFiles([f]);if(r!=="ok"&&r!=="cancel"){showSheet([blob],[f]);setStatus("","");}}
   }catch(e){setStatus("Couldn't make the image. Try again in a moment.","err");}btn.disabled=false;};
-$("dlAll").onclick=async()=>{const btn=$("dlAll");btn.disabled=true;
+$("dlAll").onclick=async()=>{const btn=$("dlAll");if(btn.disabled)return;btn.disabled=true;const label=btn.textContent;
+  const type=isTouch?"image/jpeg":"image/png", ext=isTouch?"jpg":"png", n=state.slides.length, blobs=[];let failed=-1;
   try{
-    const type=isTouch?"image/jpeg":"image/png", ext=isTouch?"jpg":"png";
-    const blobs=[];for(let i=0;i<state.slides.length;i++){setStatus(`Preparing slide ${i+1} of ${state.slides.length}…`,"");blobs.push(await toBlob(i,type));}
+    for(let i=0;i<n;i++){
+      btn.textContent=`Preparing ${i+1} of ${n}…`;setStatus(`Preparing slide ${i+1} of ${n}…`,"");
+      try{blobs.push(await toBlob(i,type));}
+      catch(e){await pause(800);try{blobs.push(await toBlob(i,type));}catch(e2){failed=i;break;}}
+      await pause(60);
+    }
+    if(!blobs.length){setStatus("Couldn't make the images. Close the app fully, open it again and try once more.","err");return;}
     const files=blobs.map((b,i)=>new File([b],`${slug()}-${String(i+1).padStart(2,"0")}.${ext}`,{type}));
     if(!isTouch){const zip=new JSZip();files.forEach(f=>zip.file(f.name,f));downloadBlob(`${slug()}.zip`,await zip.generateAsync({type:"blob"}));}
-    else{const r=await shareFiles(files);if(r!=="ok"&&r!=="cancel"){showSheet(blobs,files);setStatus("All slides are ready. Tap “Save all to Photos”.","ok");}}
-  }catch(e){setStatus("Couldn't make the images. Try again in a moment.","err");}btn.disabled=false;};
-
+    else{showSheet(blobs,files);}
+    if(failed>=0)setStatus(`Slides 1 to ${blobs.length} are ready. Slide ${failed+1} could not be made, so check that slide and try again.`,"err");
+    else if(isTouch)setStatus("All slides are ready. Tap “Save all to Photos”.","ok");
+  }catch(e){setStatus("Couldn't make the images. Close the app fully, open it again and try once more.","err");}
+  finally{btn.textContent=label;btn.disabled=false;}
+};
 /* ---------- write-up to carousel (rule-based, works offline) ---------- */
 const SIGN=/(@jennifer_olawore|^\+?\s*234[\d\s]{6,}|^0[789]\d{9}$|Jennifer\s+Olawore|^Tutor[_ ]?J\.?$|linktr\.ee)/i;
 const CTA_RE=/(conversation|talk to|let'?s talk|reach out|send me|send a|dm me|\bdm\b|message me|contact me|book a|call me|happy to|you know who to|get in touch|link in bio|consultation)/i;
