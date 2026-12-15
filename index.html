@@ -281,6 +281,7 @@ details.brandbox[open] summary{margin-bottom:12px}
     </select>
     <button class="btn" id="dlOne" type="button">Download this slide</button>
     <button class="btn primary" id="dlAll" type="button">Download all</button>
+    <div id="dlMsg" role="status" style="display:none;flex-basis:100%;width:100%;font-size:13px;line-height:1.4;margin-top:4px"></div>
   </div>
 </header>
 
@@ -318,7 +319,7 @@ details.brandbox[open] summary{margin-bottom:12px}
     <div class="stage" id="stage"><div class="scaler" id="big"></div></div>
     <div class="strip" id="strip" aria-label="All slides"></div>
     <div class="status" id="status" role="status">Your work saves in this browser automatically.</div>
-    <div class="appver" style="text-align:center;font-size:11px;color:var(--muted);opacity:.7;margin-top:6px">App version 14 Dec 2026</div>
+    <div class="appver" style="text-align:center;font-size:11px;color:var(--muted);opacity:.7;margin-top:6px">App version 15 Dec 2026</div>
   </section>
 </main>
 <div id="export" aria-hidden="true"></div>
@@ -540,74 +541,100 @@ window.addEventListener("resize",fit);
 
 /* ---------- export ---------- */
 const pause=ms=>new Promise(r=>setTimeout(r,ms));
-function withTimeout(p,ms){return Promise.race([p,new Promise((_,j)=>setTimeout(()=>j(new Error("timeout")),ms))]);}
-/* Only the slide being saved is copied for the picture. Copying the whole page (all previews and photos)
-   for every slide is what made phones run out of memory on long carousels. */
-async function toBlob(i,type){
+function withTimeout(p,ms){return Promise.race([p,new Promise((_,j)=>setTimeout(()=>j(new Error("took too long")),ms))]);}
+const APPV="15 Dec 2026";
+function devInfo(){const u=navigator.userAgent;const m=u.match(/OS (\d+[_\d]*)/);return (m?"iOS "+m[1].replace(/_/g,"."):(u.match(/Android [\d.]+/)||["other"])[0])+(matchMedia("(display-mode: standalone)").matches?", home-screen app":", browser")+", v "+APPV;}
+function errText(e){return e?((e.name&&e.name!=="Error"?e.name+": ":"")+(e.message||String(e))).slice(0,160):"unknown";}
+function dataURLtoBlob(u){const i=u.indexOf(",");const mime=(u.slice(0,i).match(/:(.*?);/)||[,"image/png"])[1];const bin=atob(u.slice(i+1));const arr=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)arr[k]=bin.charCodeAt(k);return new Blob([arr],{type:mime});}
+async function canvasToBlob(c,type){
+  try{const b=await withTimeout(new Promise(r=>c.toBlob(r,type,0.92)),15000);if(b&&b.size>2000)return b;}catch(e){}
+  const u=c.toDataURL(type,0.92); if(!u||u.length<3000)throw new Error("the picture came out empty");
+  return dataURLtoBlob(u);
+}
+/* Two ways to draw a slide. The light way copies only the slide (less memory on phones).
+   If it fails, the app tries the original way. If both fail, the exact reason is shown on screen. */
+async function renderSlide(i,type,light){
   const holder=$("export"); holder.innerHTML=slideHTML(state.slides[i],i,state.slides.length);
-  await document.fonts.ready;
-  const keep=el=>el===holder||holder.contains(el)||el.contains(holder)||el.tagName==="HEAD"||!!(el.closest&&el.closest("head"));
   let canvas=null;
   try{
-    canvas=await withTimeout(html2canvas(holder.firstElementChild,{width:1080,height:1350,scale:1,backgroundColor:null,logging:false,useCORS:true,imageTimeout:15000,ignoreElements:el=>!keep(el)}),60000);
-    const blob=await withTimeout(new Promise(r=>canvas.toBlob(r,type||"image/png",0.92)),30000);
-    if(!blob)throw new Error("empty");
-    return blob;
+    await withTimeout(document.fonts.ready,4000).catch(()=>{});
+    const opts={width:1080,height:1350,scale:1,backgroundColor:null,logging:false,useCORS:true,imageTimeout:15000};
+    if(light){const keep=el=>el===holder||holder.contains(el)||el.contains(holder)||el.tagName==="HEAD"||!!(el.closest&&el.closest("head"));opts.ignoreElements=el=>!keep(el);}
+    canvas=await withTimeout(html2canvas(holder.firstElementChild,opts),45000);
+    return await canvasToBlob(canvas,type);
   }finally{holder.innerHTML="";if(canvas){canvas.width=0;canvas.height=0;}}
+}
+async function toBlob(i,type){
+  const errs=[];
+  for(const light of [true,false]){
+    try{return await renderSlide(i,type||"image/png",light);}
+    catch(e){errs.push((light?"way 1: ":"way 2: ")+errText(e));await pause(500);}
+  }
+  throw new Error(errs.join("; "));
 }
 function slug(){const h=(state.slides[0].head||"slide").replace(/\*/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,40);return h||"carousel";}
 const isTouch=matchMedia("(pointer:coarse)").matches;
-/* Phones only open the save menu straight after a tap. Making many slides takes a few seconds,
-   so if the phone refuses, we show one big "Save all to Photos" button: a fresh tap that always works. */
-async function shareFiles(files){
-  if(!(isTouch&&navigator.canShare&&navigator.canShare({files})))return "unsupported";
-  try{await navigator.share({files});setStatus("Done. Choose “Save Images” to put them in your gallery.","ok");return "ok";}
-  catch(e){if(e&&e.name==="AbortError"){setStatus("Cancelled.","");return "cancel";}return "retry";}
-}
+function extOf(b){return /jpe?g/.test(b.type)?"jpg":"png";}
 function downloadBlob(name,blob){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000);setStatus("Downloaded "+name,"ok");}
-let pendingFiles=null;
-function showSheet(blobs,files){
-  $("sheetImgs").innerHTML="";$("sheetMsg").textContent="";
-  blobs.forEach(b=>{const img=new Image();img.decoding="async";img.loading="lazy";img.src=URL.createObjectURL(b);img.alt="Slide image";$("sheetImgs").appendChild(img);});
-  const canAll=!!(files&&navigator.canShare&&navigator.canShare({files}));
-  pendingFiles=canAll?files:null;
-  $("sheetSave").hidden=!canAll;
-  $("sheetSave").textContent=files&&files.length>1?`Save all ${files.length} slides to Photos`:"Save to Photos";
-  $("sheetTip").textContent=canAll?"Or press and hold each image below, then choose “Save to Photos”.":"Press and hold each image, then choose “Save to Photos” (or right-click, “Save image as” on a computer).";
+function dlMsg(t,c){const el=$("dlMsg");if(!el)return;el.textContent=t||"";el.style.color=c==="err"?"#c0392b":c==="ok"?"#1e8e3e":"";el.style.display=t?"block":"none";}
+/* ---- phone save sheet: opens at once, fills in slide by slide, then one tap saves all ---- */
+let pendingFiles=null, sheetCancel=false;
+function openSheet(total){
+  sheetCancel=false;pendingFiles=null;$("sheetImgs").innerHTML="";
+  $("sheetSave").hidden=true;$("sheetTip").textContent="";
+  $("sheetMsg").textContent=total>1?`Preparing slide 1 of ${total}…`:"Preparing your slide…";$("sheetMsg").style.color="";
   $("sheet").hidden=false;
+}
+function addSheetImg(b){const img=new Image();img.decoding="async";img.src=URL.createObjectURL(b);img.alt="Slide image";$("sheetImgs").appendChild(img);}
+function finishSheet(files,note,isErr){
+  const can=!!(files.length&&navigator.share&&navigator.canShare&&(()=>{try{return navigator.canShare({files});}catch(e){return false;}})());
+  pendingFiles=can?files:null;
+  $("sheetSave").hidden=!can;
+  $("sheetSave").textContent=files.length>1?`Save all ${files.length} slides to Photos`:"Save to Photos";
+  $("sheetMsg").textContent=note||"";$("sheetMsg").style.color=isErr?"#c0392b":"";
+  $("sheetTip").textContent=can?"Tap the blue button, then choose “Save Images”. Or press and hold any image below and choose “Save to Photos”.":"Press and hold each image below, then choose “Save to Photos”.";
 }
 $("sheetSave").onclick=async()=>{
   if(!pendingFiles)return;
-  const r=await shareFiles(pendingFiles);
-  if(r==="ok"){$("sheet").hidden=true;}
-  else if(r==="retry"||r==="unsupported"){$("sheetMsg").textContent="The save menu didn't open. Press and hold each image below instead.";}
+  try{await navigator.share({files:pendingFiles});$("sheet").hidden=true;setStatus("Done. Check your Photos.","ok");dlMsg("Done. Check your Photos.","ok");}
+  catch(e){if(e&&e.name==="AbortError")return;
+    $("sheetMsg").textContent="The save menu didn't open ("+errText(e)+"). Press and hold each image below and choose “Save to Photos”.";$("sheetMsg").style.color="#c0392b";}
 };
-$("sheetClose").onclick=()=>{$("sheet").hidden=true;};
-$("dlOne").onclick=async()=>{const btn=$("dlOne");btn.disabled=true;setStatus("Preparing slide…","");
+$("sheetClose").onclick=()=>{sheetCancel=true;$("sheet").hidden=true;};
+async function runExport(indices,btn){
+  if(btn.disabled)return;btn.disabled=true;const label=btn.textContent;
+  const type=isTouch?"image/jpeg":"image/png", n=indices.length, blobs=[];let fail=null;
+  dlMsg("");if(isTouch)openSheet(n);
   try{
-    const type=isTouch?"image/jpeg":"image/png", ext=isTouch?"jpg":"png";
-    const blob=await toBlob(state.cur,type);const name=`${slug()}-slide-${String(state.cur+1).padStart(2,"0")}.${ext}`;const f=new File([blob],name,{type});
-    if(!isTouch){downloadBlob(name,blob);}
-    else{const r=await shareFiles([f]);if(r!=="ok"&&r!=="cancel"){showSheet([blob],[f]);setStatus("","");}}
-  }catch(e){setStatus("Couldn't make the image. Try again in a moment.","err");}btn.disabled=false;};
-$("dlAll").onclick=async()=>{const btn=$("dlAll");if(btn.disabled)return;btn.disabled=true;const label=btn.textContent;
-  const type=isTouch?"image/jpeg":"image/png", ext=isTouch?"jpg":"png", n=state.slides.length, blobs=[];let failed=-1;
-  try{
-    for(let i=0;i<n;i++){
-      btn.textContent=`Preparing ${i+1} of ${n}…`;setStatus(`Preparing slide ${i+1} of ${n}…`,"");
-      try{blobs.push(await toBlob(i,type));}
-      catch(e){await pause(800);try{blobs.push(await toBlob(i,type));}catch(e2){failed=i;break;}}
+    for(let k=0;k<n;k++){
+      if(sheetCancel)break;
+      const t=n>1?`Preparing ${k+1} of ${n}…`:"Preparing…";btn.textContent=t;setStatus(t,"");if(isTouch)$("sheetMsg").textContent=n>1?`Preparing slide ${k+1} of ${n}…`:"Preparing your slide…";
+      try{const b=await toBlob(indices[k],type);blobs.push(b);if(isTouch)addSheetImg(b);}
+      catch(e){fail={slide:indices[k]+1,why:errText(e)};break;}
       await pause(60);
     }
-    if(!blobs.length){setStatus("Couldn't make the images. Close the app fully, open it again and try once more.","err");return;}
-    const files=blobs.map((b,i)=>new File([b],`${slug()}-${String(i+1).padStart(2,"0")}.${ext}`,{type}));
-    if(!isTouch){const zip=new JSZip();files.forEach(f=>zip.file(f.name,f));downloadBlob(`${slug()}.zip`,await zip.generateAsync({type:"blob"}));}
-    else{showSheet(blobs,files);}
-    if(failed>=0)setStatus(`Slides 1 to ${blobs.length} are ready. Slide ${failed+1} could not be made, so check that slide and try again.`,"err");
-    else if(isTouch)setStatus("All slides are ready. Tap “Save all to Photos”.","ok");
-  }catch(e){setStatus("Couldn't make the images. Close the app fully, open it again and try once more.","err");}
+    const base=slug();
+    const files=blobs.map((b,k)=>new File([b],n>1?`${base}-${String(indices[k]+1).padStart(2,"0")}.${extOf(b)}`:`${base}-slide-${String(indices[k]+1).padStart(2,"0")}.${extOf(b)}`,{type:b.type}));
+    const why=fail?`Slide ${fail.slide} could not be made. Details for support: ${fail.why} (${devInfo()})`:"";
+    if(isTouch){
+      if(sheetCancel){setStatus("","");}
+      else if(!files.length){finishSheet([],why,true);dlMsg(why,"err");}
+      else finishSheet(files,fail?`Slides ready: ${files.length} of ${n}. ${why}`:(n>1?`All ${n} slides are ready.`:"Your slide is ready."),!!fail);
+      if(!sheetCancel)setStatus(fail?why:"Ready. Tap “Save to Photos”.",fail?"err":"ok");
+    }else{
+      if(!files.length){setStatus(why,"err");dlMsg(why,"err");}
+      else if(n===1)downloadBlob(files[0].name,files[0]);
+      else{const zip=new JSZip();files.forEach(f=>zip.file(f.name,f));downloadBlob(`${base}.zip`,await zip.generateAsync({type:"blob"}));}
+      if(fail){setStatus(why,"err");dlMsg(why,"err");}
+    }
+  }catch(e){const w="Couldn't save. Details for support: "+errText(e)+" ("+devInfo()+")";setStatus(w,"err");dlMsg(w,"err");if(isTouch){$("sheetMsg").textContent=w;$("sheetMsg").style.color="#c0392b";}}
   finally{btn.textContent=label;btn.disabled=false;}
-};
+}
+$("dlOne").onclick=()=>runExport([state.cur],$("dlOne"));
+$("dlAll").onclick=()=>runExport(state.slides.map((_,i)=>i),$("dlAll"));
+window.addEventListener("error",e=>{dlMsg("Something went wrong. Details for support: "+errText(e.error||{message:e.message})+" ("+devInfo()+")","err");});
+window.addEventListener("unhandledrejection",e=>{dlMsg("Something went wrong. Details for support: "+errText(e.reason)+" ("+devInfo()+")","err");});
+
 /* ---------- write-up to carousel (rule-based, works offline) ---------- */
 const SIGN=/(@jennifer_olawore|^\+?\s*234[\d\s]{6,}|^0[789]\d{9}$|Jennifer\s+Olawore|^Tutor[_ ]?J\.?$|linktr\.ee)/i;
 const CTA_RE=/(conversation|talk to|let'?s talk|reach out|send me|send a|dm me|\bdm\b|message me|contact me|book a|call me|happy to|you know who to|get in touch|link in bio|consultation)/i;
